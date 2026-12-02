@@ -2,7 +2,6 @@
 @section('titulo','Mis viviendas')
 @section('contenido')
 <header class="gv-header gv-botanical-heading">
-@include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-houses'])
 <div><h1>Mis viviendas</h1><p class="gv-sub">Administra tus propiedades, su tarifa y quién participa en cada una.</p></div><a class="gv-btn" href="{{ route('viviendas.create') }}">@include('partials.icon', ['icon' => 'plus']) Agregar vivienda</a></header>
 <div class="gv-house-directory">
 <section class="gv-house-list" aria-label="Viviendas disponibles">

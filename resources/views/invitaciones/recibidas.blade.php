@@ -5,7 +5,6 @@
 @section('contenido')
 <div class="gv-invitations-page">
     <header class="gv-header gv-botanical-heading">
-        @include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-invitations'])
         <div>
             <h1>Invitaciones recibidas</h1>
             <p class="gv-sub">Mostramos las invitaciones enviadas a {{ auth()->user()->email }}.</p>

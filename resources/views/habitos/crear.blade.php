@@ -23,7 +23,6 @@
     $gruposHabito = $gruposHabito->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE)->values();
 @endphp
 <div class="gv-botanical-heading gv-habit-heading">
-@include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-habit'])
 @include('partials.screen-heading', ['simbolo' => 'plus', 'encabezado' => 'Registrar un hábito', 'detalle' => 'Anota lo que hiciste en casa y consulta su consumo y ahorro estimados.'])
 </div>
 <div class="gv-registration gv-habit-layout">

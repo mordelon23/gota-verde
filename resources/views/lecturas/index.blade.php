@@ -2,7 +2,6 @@
 @section('titulo','Lecturas')
 @section('contenido')
 <header class="gv-header gv-botanical-heading">
-@include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-readings'])
 <div><h1>{{ $editando ? 'Editar lectura' : 'Registrar recibo o lectura' }}</h1><p class="gv-sub">Captura el consumo de tu boleta bimestral o la lectura del medidor.</p></div>@include('partials.selector-vivienda',['destino'=>'lecturas'])</header>
 @if($viviendas->isEmpty())
 <section class="gv-card gv-empty"><h2>Primero registra una vivienda</h2><div class="gv-actions"><a class="gv-btn" style="margin-top:15px" href="{{ route('viviendas.create') }}">Registrar vivienda</a></div></section>

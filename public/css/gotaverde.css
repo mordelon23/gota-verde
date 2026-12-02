@@ -658,8 +658,6 @@ h2 { font-size: 1.15rem; letter-spacing: -.022em; }
 .gv-medal.locked .gv-badge-icon { color: var(--muted); background: var(--surface-soft, #f1efe9); }
 
 @media (min-width: 1180px) {
-    .gv-home-lead:has(.gv-art-home) .gv-home-heading { padding-inline-end: min(36%, 280px); }
-    .gv-home-lead:has(.gv-art-home) .gv-home-heading .gv-actions { margin-inline-start: 0; }
 }
 @media (max-width: 1080px) {
     .gv-feed-item { grid-template-columns: auto minmax(0, 1fr) minmax(100px, max-content) auto; }
@@ -683,23 +681,6 @@ h2 { font-size: 1.15rem; letter-spacing: -.022em; }
 
 /* Section layouts and shared form surfaces */
 .gv-botanical-heading { position: relative; isolation: isolate; min-height: 68px; }
-.gv-botanical-art {
-    position: absolute;
-    z-index: var(--art-depth, -1);
-    pointer-events: none;
-    inset-block-start: var(--art-top, 0);
-    inset-inline-end: var(--art-end, 0);
-    width: var(--art-width);
-    height: auto;
-    rotate: var(--art-rotation, 0deg);
-    opacity: var(--art-opacity, 1);
-}
-.gv-art-home { --art-depth: 0; --art-top: 8px; --art-width: min(36%, 280px); }
-.gv-art-habit { --art-top: -32px; --art-end: 4%; --art-width: min(31%, 360px); }
-.gv-art-houses { --art-top: -26px; --art-end: 15%; --art-width: clamp(300px, 26vw, 380px); }
-.gv-art-readings { --art-top: -30px; --art-end: 2%; --art-width: clamp(340px, 27vw, 400px); }
-.gv-art-invitations { --art-top: -42px; --art-end: 1%; --art-width: clamp(300px, 27vw, 380px); }
-.gv-art-goals-panel { --art-top: -38px; --art-end: clamp(320px, 27%, 400px); --art-width: clamp(270px, 28vw, 380px); }
 .gv-botanical-heading + :is(.gv-habit-layout, .gv-house-directory, .gv-goals-page, .gv-reading-layout, .gv-achievement-summary, .gv-invitation-layout) {
     position: relative;
     z-index: 1;
@@ -738,7 +719,7 @@ h2 { font-size: 1.15rem; letter-spacing: -.022em; }
 .gv-person-inline .gv-avatar { width: 32px; height: 32px; flex: none; }
 .gv-person-inline { overflow-wrap: anywhere; }
 .gv-auth-botanical {
-    background: #e8eadc url("../gotaverde-botanica.svg") right 8% bottom 13% / min(50%, 320px) auto no-repeat;
+    background: #e8eadc;
 }
 .gv-auth-botanical > :is(div, a) { position: relative; }
 .gv-auth-form .gv-btn { min-height: 46px; }
@@ -926,13 +907,10 @@ h2 { font-size: 1.15rem; letter-spacing: -.022em; }
 .gv-feed-totals > div:first-child strong { color: var(--ink); }
 .gv-achievement-summary .gv-big, .gv-achievement-summary .gv-metric { color: var(--green); }
 
-@media (max-width: 1179px) { .gv-art-home { display: none; } }
-@media (max-width: 1024px) { .gv-botanical-art { display: none; } }
 @media (max-width: 880px) {
     .gv-habit-layout, .gv-house-registration { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-    .gv-auth-botanical { background-image: none; }
     .gv-invitation-layout, .gv-profile-layout, .gv-house-editor, .gv-meta-editor { grid-template-columns: minmax(0, 1fr); }
     .gv-meta-editor .gv-meta-form { border-inline-start: 0; padding-inline-start: 0; }
     .gv-meta-guide-art { width: min(55%, 170px); }

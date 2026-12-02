@@ -4,7 +4,6 @@
 @php($hayErroresDeMeta = $errors->hasAny(['tipo', 'titulo', 'actividad_id', 'objetivo_litros', 'limite_cantidad', 'dias_objetivo', 'duracion_dias', 'fecha_inicio', 'fecha_fin']))
 <div class="gv-goals-page">
     <header class="gv-header gv-botanical-heading gv-goals-heading">
-        @include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-goals-panel'])
         <div><h1>Mis metas</h1><p class="gv-sub">Pequeños cambios, grandes ahorros.</p></div>
         <div class="gv-actions gv-goal-header-actions">
             <div class="gv-goal-house-picker">

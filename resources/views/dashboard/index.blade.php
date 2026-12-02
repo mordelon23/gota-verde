@@ -17,7 +17,6 @@
 @else
 <div class="gv-home-grid">
 <div class="gv-home-lead">
-@include('partials.artwork', ['recurso' => 'rama', 'claseIlustracion' => 'gv-botanical-art gv-art-home'])
 @include('dashboard._cabecera')
 @if($registros->isEmpty())
     @include('dashboard.primeros-pasos', [
