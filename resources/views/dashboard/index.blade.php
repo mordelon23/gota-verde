@@ -67,7 +67,7 @@
     <p class="gv-metric">{{ $racha?->actual ?? 0 }} {{ ($racha?->actual ?? 0) === 1 ? 'día' : 'días' }}</p>
     <p class="gv-label">Mejor racha: {{ $racha?->mejor ?? 0 }} días</p>
 </article>
-<section class="gv-card gv-home-chart"><div class="gv-header"><h2>Consumo diario por actividad (litros)</h2><span class="gv-tag">Semana actual</span></div><div class="gv-chart" aria-label="Consumo estimado por día">@foreach($dias as $dia)@php($segmentos = $series->where('fecha', $dia->toDateString()))<div class="gv-barcol"><small>{{ number_format((float)$segmentos->sum('total'),0) }} L</small><div class="gv-bartrack">@foreach($segmentos as $segmento)<div title="{{ $segmento['actividad'] }}: {{ $segmento['total'] }} L" style="height:{{ max(0,(float)$segmento['total']/$maximo*100) }}%;background:{{ $paleta[$segmento['actividad_id']] }}"></div>@endforeach</div><small>{{ $dia->locale('es')->isoFormat('dd D') }}</small></div>@endforeach</div><div class="gv-legend">@foreach($catalogo as $id=>$nombre)<span><i style="background:{{ $paleta[$id] }}"></i>{{ $nombre }}</span>@endforeach @if($catalogo->isEmpty()) Sin registros esta semana @endif</div></section>
+@include('dashboard.consumo-actividad')
 <section class="gv-card gv-home-goals">
     <div class="gv-header">
         <h2>@include('partials.icon', ['icon' => 'flag']) Metas activas</h2>
