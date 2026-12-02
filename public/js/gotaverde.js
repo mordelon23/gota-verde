@@ -1,6 +1,12 @@
 const avisos = document.querySelector('.gv-notifications');
-const avisoLocal = avisos.querySelector('[data-validacion-local]');
-const mensajeLocal = avisoLocal.querySelector('[role="alert"]');
+const plantillaAvisoLocal = avisos.querySelector('[data-validacion-local]');
+plantillaAvisoLocal.remove();
+const avisosActivos = new Map();
+const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+const admiteCursor = window.matchMedia('(any-hover: hover)');
+const navegacionMovil = document.querySelector('.gv-mobile-nav');
+const dialogoMetas = document.querySelector('.gv-meta-dialog');
+let avisoLocal;
 let mostrandoError = false;
 
 const formularioPerfil = document.querySelector('[data-formulario-perfil]');
@@ -109,32 +115,210 @@ document.querySelector('[data-copiar-invitacion]')?.addEventListener('click', as
     }
 });
 
-avisos.querySelectorAll('[data-cerrar-aviso]').forEach((boton) => {
+function prepararAviso(aviso) {
+    const boton = aviso.querySelector('[data-cerrar-aviso]');
+    const contenido = aviso.querySelector('.gv-toast-copy');
+    const eventos = new AbortController();
+    const opciones = { signal: eventos.signal };
+    let restante = 5000;
+    let temporizador;
+    let vence;
+    let fase = 'espera';
+    let cursorDentro = false;
+    let focoDentro = false;
+
+    const alTerminar = (clase, callback) => {
+        aviso.classList.add(clase);
+        const animacion = aviso.getAnimations?.().find((efecto) => efecto.animationName);
+        if (animacion) animacion.finished.then(callback, () => {});
+        else callback();
+    };
+
+    const pausar = () => {
+        if (temporizador === undefined) return;
+
+        clearTimeout(temporizador);
+        temporizador = undefined;
+        restante = Math.max(0, vence - performance.now());
+    };
+
+    const ocultar = () => {
+        if (fase === 'eliminado') return;
+
+        pausar();
+        fase = 'eliminado';
+        const posiciones = new Map([...avisosActivos.keys()]
+            .filter((otro) => otro !== aviso && !otro.hidden && !otro.classList.contains('is-entering'))
+            .map((otro) => [otro, otro.getBoundingClientRect().top]));
+        eventos.abort();
+        avisosActivos.delete(aviso);
+        aviso.remove();
+        distribuirAvisos();
+
+        if (movimientoReducido.matches) return;
+        posiciones.forEach((anterior, otro) => {
+            if (otro.hidden) return;
+
+            const distancia = anterior - otro.getBoundingClientRect().top;
+            if (distancia) otro.animate?.([{ translate: `0 ${distancia}px` }, { translate: '0 0' }], {
+                duration: 200,
+                easing: 'ease-out',
+            });
+        });
+    };
+
+    const cerrar = () => {
+        if (fase === 'salida' || fase === 'eliminado' || aviso.hidden) return;
+
+        pausar();
+        fase = 'salida';
+        aviso.classList.remove('is-entering');
+        boton.disabled = true;
+        alTerminar('is-leaving', ocultar);
+    };
+
+    const reanudar = () => {
+        if (aviso.hidden || fase !== 'visible' || cursorDentro || focoDentro || temporizador !== undefined) return;
+
+        vence = performance.now() + restante;
+        temporizador = setTimeout(cerrar, restante);
+    };
+
+    aviso.addEventListener('pointerenter', (evento) => {
+        if (evento.pointerType === 'touch') return;
+
+        cursorDentro = true;
+        pausar();
+    }, opciones);
+    aviso.addEventListener('pointerleave', (evento) => {
+        if (evento.pointerType === 'touch') return;
+
+        cursorDentro = false;
+        reanudar();
+    }, opciones);
+    aviso.addEventListener('focusin', () => {
+        focoDentro = true;
+        pausar();
+    }, opciones);
+    aviso.addEventListener('focusout', (evento) => {
+        focoDentro = aviso.contains(evento.relatedTarget);
+        reanudar();
+    }, opciones);
     boton.hidden = false;
-    boton.addEventListener('click', () => {
-        boton.closest('.gv-alert').hidden = true;
+    boton.addEventListener('click', cerrar, opciones);
+
+    const control = {
+        get enSalida() { return fase === 'salida'; },
+        mostrar() {
+            contenido.tabIndex = contenido.scrollHeight > contenido.clientHeight ? 0 : -1;
+            cursorDentro = admiteCursor.matches && aviso.matches(':hover');
+            focoDentro = aviso.contains(document.activeElement);
+
+            if (fase !== 'espera') {
+                reanudar();
+                return;
+            }
+
+            fase = 'entrada';
+            alTerminar('is-entering', () => {
+                if (fase !== 'entrada') return;
+
+                aviso.classList.remove('is-entering');
+                fase = 'visible';
+                reanudar();
+            });
+        },
+        esperar() {
+            pausar();
+            aviso.hidden = true;
+            if (fase !== 'entrada') return;
+
+            aviso.classList.remove('is-entering');
+            fase = 'espera';
+        },
+        ocultar,
+    };
+    avisosActivos.set(aviso, control);
+    return control;
+}
+
+function distribuirAvisos() {
+    const alturaVentana = document.documentElement.clientHeight;
+    const barra = navegacionMovil?.getBoundingClientRect();
+    if (barra?.height) {
+        avisos.style.setProperty('--toast-bottom', `${Math.ceil(alturaVentana - barra.top + 10)}px`);
+    } else {
+        avisos.style.removeProperty('--toast-bottom');
+    }
+
+    const estilos = getComputedStyle(avisos);
+    const limite = Math.min(alturaVentana * .42, alturaVentana - parseFloat(estilos.bottom) - 12);
+    const separacion = parseFloat(estilos.rowGap);
+    let altura = 0;
+    let cola = Boolean(dialogoMetas?.open);
+
+    avisosActivos.forEach((control, aviso) => {
+        if (control.enSalida) {
+            altura += aviso.offsetHeight + separacion;
+            return;
+        }
+        if (cola) {
+            control.esperar();
+            return;
+        }
+
+        aviso.hidden = false;
+        const espacio = aviso.offsetHeight + separacion;
+        if (altura && altura + espacio - separacion > limite && !aviso.contains(document.activeElement)) {
+            cola = true;
+            control.esperar();
+            return;
+        }
+
+        control.mostrar();
+        altura += espacio;
     });
-});
+}
+
+avisos.querySelectorAll('[data-aviso-temporal]').forEach(prepararAviso);
+window.addEventListener('resize', distribuirAvisos);
+document.fonts?.ready.then(distribuirAvisos);
+if (navegacionMovil && typeof ResizeObserver === 'function') {
+    new ResizeObserver(distribuirAvisos).observe(navegacionMovil);
+}
+if (dialogoMetas) {
+    new MutationObserver(distribuirAvisos).observe(dialogoMetas, { attributeFilter: ['open'] });
+}
+distribuirAvisos();
+
+const ocultarAvisoLocal = () => {
+    avisoLocal?.ocultar();
+    avisoLocal = undefined;
+};
 
 document.addEventListener('invalid', (evento) => {
     if (mostrandoError) return;
 
     mostrandoError = true;
-    avisoLocal.hidden = false;
     const etiqueta = evento.target.labels?.[0]?.textContent.trim();
-    mensajeLocal.textContent = [etiqueta, evento.target.validationMessage].filter(Boolean).join(' · ');
+    ocultarAvisoLocal();
+    const aviso = plantillaAvisoLocal.cloneNode(true);
+    aviso.querySelector('[data-aviso-mensaje]').textContent = [etiqueta, evento.target.validationMessage].filter(Boolean).join(' · ');
+    avisos.append(aviso);
+    avisoLocal = prepararAviso(aviso);
+    distribuirAvisos();
     setTimeout(() => { mostrandoError = false; }, 0);
 }, true);
 
 document.addEventListener('input', () => {
-    avisoLocal.hidden = true;
+    ocultarAvisoLocal();
 });
 
 window.addEventListener('pageshow', (evento) => {
     const navegacion = performance.getEntriesByType('navigation')[0];
     if (!evento.persisted && navegacion?.type !== 'back_forward') return;
 
-    avisoLocal.hidden = true;
+    ocultarAvisoLocal();
     if (avisos.hasAttribute('data-errores-del-servidor')) return;
 
     setTimeout(() => {
@@ -187,6 +371,35 @@ if (guia && typeof guia.showModal === 'function') {
         paso = 0;
         guia.showModal();
         mostrarPaso();
+    });
+}
+
+const modalEliminarVivienda = document.getElementById('eliminar-vivienda');
+
+if (modalEliminarVivienda) {
+    const abrir = document.querySelector('[data-abrir-eliminar-vivienda]');
+    const cancelar = modalEliminarVivienda.querySelector('[data-cancelar-eliminar-vivienda]');
+    const formulario = modalEliminarVivienda.querySelector('form');
+    const confirmar = formulario.querySelector('button[type="submit"]');
+
+    abrir.addEventListener('click', () => modalEliminarVivienda.showModal());
+    cancelar.addEventListener('click', () => modalEliminarVivienda.close());
+    modalEliminarVivienda.addEventListener('close', () => {
+        if (!confirmar.disabled) formulario.reset();
+        abrir.focus();
+    });
+
+    formulario.addEventListener('submit', (evento) => {
+        if (!modalEliminarVivienda.open || confirmar.disabled || evento.submitter !== confirmar) {
+            evento.preventDefault();
+            return;
+        }
+
+        confirmar.disabled = true;
+    });
+
+    window.addEventListener('pageshow', (evento) => {
+        if (evento.persisted) confirmar.disabled = false;
     });
 }
 
