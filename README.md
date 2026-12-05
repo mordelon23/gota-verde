@@ -2,7 +2,7 @@
 
 **Aplicación web para registrar hábitos relacionados con el consumo de agua y ayudar a los hogares a dar seguimiento a su uso.**
 
-> \*\*Estado:\*\* proyecto en desarrollo. El entorno local de Laravel y la conexión con MySQL ya funcionan; las funcionalidades propias de GotaVerde todavía están pendientes de implementación.
+> **Estado:** proyecto académico en desarrollo activo (rama de trabajo `camdios-interfaz`). Las funcionalidades descritas abajo ya están implementadas y cubiertas por pruebas con Pest. Los procedimientos de operación, respaldo y actualización están en el [manual de mantenimiento](docs/Manual_de_Mantenimiento_GotaVerde.docx).
 
 ## 1\. Descripción
 
@@ -10,7 +10,7 @@ GotaVerde es un proyecto de aplicación web orientado al seguimiento del consumo
 
 La **primera versión será exclusivamente para navegador web**. No se contempla por ahora una aplicación móvil nativa ni una API separada.
 
-### Funcionalidades previstas
+### Funcionalidades
 
 * Registro e inicio de sesión de usuarios.
 * Registro y administración de viviendas.
@@ -22,7 +22,7 @@ La **primera versión será exclusivamente para navegador web**. No se contempla
 * Panel de control con estadísticas y gráficas.
 * Rachas, logros y recompensas como elementos de gamificación.
 
-**Importante:** esta lista describe el alcance previsto; **no significa que esas funciones ya estén implementadas**.
+Además: fotografías privadas de perfil y de vivienda, invitaciones a cuentas registradas (con envío opcional mediante Resend), catálogo agrupado de 41 actividades y consumo por actividad de la semana o del día en el panel.
 
 ## 2\. Tecnologías
 
@@ -72,8 +72,8 @@ Si algún comando no se reconoce, revisa su instalación y reinicia la terminal.
 ### 4.1. Clonar el repositorio
 
 ```powershell
-git clone https://github.com/master-chef552/gotaVerde.git
-cd gotaVerde
+git clone --branch camdios-interfaz https://github.com/mordelon23/gota-verde.git
+cd gota-verde
 ```
 
 ### 4.2. Instalar dependencias
@@ -131,9 +131,11 @@ DB\_PASSWORD=TU\_CONTRASENA\_LOCAL
 ```powershell
 php artisan config:clear
 php artisan migrate
+php artisan db:seed --class=ActividadInicialSeeder
+php artisan db:seed --class=GamificacionSeeder
 ```
 
-Esto crea las tablas definidas por las migraciones del repositorio. En la instalación inicial ya se comprobaron las tablas `users`, `cache`, `jobs` y `migrations` dentro de MySQL.
+Esto crea las tablas definidas por las migraciones del repositorio y carga los catálogos de actividades, logros y recompensas. Consulta `docs/CATALOGO_ACTIVIDADES.md` para conocer el catálogo de actividades.
 
 ### 4.7. Compilar el frontend e iniciar la aplicación
 
@@ -237,27 +239,18 @@ gotaVerde/
 
 ### Completado
 
-* \[x] Instalar el entorno de desarrollo en Windows.
-* \[x] Crear el proyecto Laravel 13 con Blade.
-* \[x] Instalar las dependencias iniciales y Pest.
-* \[x] Abrir correctamente la página inicial en el navegador.
-* \[x] Configurar la conexión entre Laravel y MySQL.
-* \[x] Ejecutar las migraciones iniciales y verificar las tablas en Workbench.
+* \[x] Registro, inicio y cierre de sesión, recuperación de contraseña y perfil con fotografía.
+* \[x] Viviendas con fotografía, miembros, roles e invitaciones.
+* \[x] Catálogo agrupado de actividades y registro de hábitos con estimación de litros y ahorro.
+* \[x] Lecturas de consumo real, metas y panel de control individual y global.
+* \[x] Puntos, rachas, logros y recompensas, con cierre diario programado (`gotaverde:cierre-diario`).
+* \[x] Módulo de administración, páginas de error personalizadas y pruebas automatizadas (Pest).
+* \[x] Manual de mantenimiento (`docs/Manual_de_Mantenimiento_GotaVerde.docx`).
 
 ### Pendiente
 
-* \[ ] Reemplazar la pantalla de bienvenida por una interfaz inicial de GotaVerde.
-* \[ ] Definir y crear las migraciones del modelo de datos del proyecto.
-* \[ ] Implementar registro, autenticación y cierre de sesión.
-* \[ ] Registrar viviendas y asociarles usuarios.
-* \[ ] Crear un catálogo de actividades y registrar hábitos de consumo.
-* \[ ] Implementar el cálculo estimado de litros utilizados por actividad.
-* \[ ] Incorporar lecturas de consumo real, metas y reportes.
-* \[ ] Añadir un panel de control con gráficas.
-* \[ ] Implementar logros, rachas y recompensas.
-* \[ ] Incorporar validaciones, autorización y pruebas de las funciones desarrolladas.
-
-**Primer objetivo funcional:** un usuario podrá ingresar, registrar una vivienda y una actividad (por ejemplo, una ducha), obtener un cálculo estimado de agua utilizada y consultar el registro desde su panel.
+* \[ ] Integrar `camdios-interfaz` en `main` tras la revisión del equipo.
+* \[ ] Definir la licencia del proyecto.
 
 ## 9\. Seguridad y buenas prácticas
 
@@ -312,6 +305,7 @@ git push
 * [Laravel Herd para Windows](https://herd.laravel.com/windows)
 * [Documentación de MySQL](https://dev.mysql.com/doc/)
 * [Documentación de Git](https://git-scm.com/doc)
+* [Manual de mantenimiento de GotaVerde](docs/Manual_de_Mantenimiento_GotaVerde.docx)
 
 \---
 
